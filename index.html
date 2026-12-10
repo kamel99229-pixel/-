@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة نادي العلوم التفاعلية - أ. سيد كامل صديق</title>
-    <!-- مكتبة Supabase للاتصال السحابي -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
@@ -175,12 +174,12 @@
         .confetti { position: fixed; top: -10px; width: 15px; height: 35px; z-index: 9999; pointer-events: none; animation: fall linear forwards; border-radius: 5px;}
         @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
         
-        #syncBadge { position: fixed; bottom: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #2ed573; padding: 4px 10px; border-radius: 15px; font-size: 0.75em; z-index: 9999; font-weight: bold; }
+        #syncBadge { position: fixed; bottom: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #2ed573; padding: 5px 12px; border-radius: 15px; font-size: 0.8em; z-index: 9999; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<div id="syncBadge">☁️ متصل بالسحابة</div>
+<div id="syncBadge">☁️ جاري الاتصال بالسحابة...</div>
 <div id="effectsContainer"></div>
 
 <div class="loader-overlay" id="aiLoader">
@@ -578,13 +577,14 @@
 
 <script>
     // ==========================================
-    // إعدادات الاتصال السحابي بـ Supabase
+    // إعدادات الاتصال السحابي المدمجة بـ Supabase
     // ==========================================
     const SUPABASE_URL = "https://otghiirgsqwmjcdfqbaw.supabase.co";
-    const SUPABASE_KEY = "ضع_هنا_مفتاح_sb_publishable_الكامل";
+    const SUPABASE_KEY = "sb_publishable_-zzScsyUvfsT_frIJykMRg_ik1azI7v";
     let supabaseClient = null;
+
     try {
-        if (window.supabase && SUPABASE_KEY !== "ضع_هنا_مفتاح_sb_publishable_الكامل") {
+        if (window.supabase) {
             supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         }
     } catch(e) { console.error("Supabase init error:", e); }
@@ -611,7 +611,7 @@
                 }).then(({ error }) => {
                     if (error) {
                         console.error("Supabase save error:", error);
-                        updateSyncStatus("⚠️ حفظ محلي فقط", "#ff4757");
+                        updateSyncStatus("⚠️ خطأ في صلاحيات الجدول", "#ff4757");
                     } else {
                         updateSyncStatus("☁️ تم الحفظ في السحابة", "#2ed573");
                     }
@@ -622,7 +622,7 @@
 
     async function syncFromSupabase() {
         if (!supabaseClient) {
-            updateSyncStatus("⚠️ أدخل مفتاح Supabase للربط", "#ffa502");
+            updateSyncStatus("⚠️ تعذر تحميل مكتبة الاتصال", "#ff4757");
             return;
         }
         try {
@@ -644,11 +644,15 @@
                     location.reload();
                 }
             } else {
-                updateSyncStatus("☁️ متصل بالسحابة (جاهز)", "#2ed573");
+                // رفع البيانات الأولية إذا كانت قاعدة البيانات السحابية فارغة تماماً
+                updateSyncStatus("☁️ جاري تهيئة السحابة لأول مرة...", "#1e90ff");
+                setSafeStorage('sayedManualLessonsDB', manualLessonsDB);
+                setSafeStorage('sayedStudentsDB', studentsDB);
+                setSafeStorage('sayedClassesDB', classesDB);
             }
         } catch(e) {
             console.error("Supabase sync error:", e);
-            updateSyncStatus("⚠️ تعذر الاتصال بالسحابة", "#ff4757");
+            updateSyncStatus("⚠️ تأكد من تشغيل كود SQL في Supabase", "#ff4757");
         }
     }
 
